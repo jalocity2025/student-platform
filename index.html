@@ -1,29 +1,82 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>منصة تقنية المعلومات التعليمية | الصف الثالث الثانوي</title>
-    <meta
-      name="description"
-      content="كل ما يحتاجه طالب الصف الثالث الثانوي للتعلم والمراجعة والتفوق في مادة تقنية المعلومات (القسم العلمي والأدبي) – ثانوية صلاح الدين جالو، إعداد الأستاذ محمد عيادة."
-    />
-    <meta property="og:title" content="منصة تقنية المعلومات التعليمية | الصف الثالث الثانوي" />
-    <meta
-      property="og:description"
-      content="منصة تعليمية تفاعلية لطلاب الصف الثالث الثانوي في مادة تقنية المعلومات بشقيها العلمي والأدبي – ثانوية صلاح الدين جالو."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Tajawal:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-sky-600 selection:text-white">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة تقنية المعلومات التعليمية | الصف الثالث الثانوي</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b5c3f'/%3E%3Ctext x='24' y='34' font-size='26' font-family='Arial' font-weight='bold' fill='%23c9a227' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<section class="hero">
+  <div class="container">
+    <h1>تعلّم تقنية المعلومات <span class="gold">ببساطة ووضوح</span></h1>
+    <p>دروسك، فيديوهاتك، إشعاراتك، واختباراتك — كلها هنا في مكان واحد.</p>
+    <div class="hero-actions">
+      <a class="btn btn-gold" href="lessons.html">ابدأ الدروس ←</a>
+      <a class="btn" style="background:#fff;color:#0b5c3f;box-shadow:none" href="videos.html">شاهد الفيديوهات ←</a>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <div class="menu-grid">
+    <a class="menu-card" href="lessons.html">
+      <span class="icon-wrap">📖</span><b>الدروس</b>
+      <span class="desc">شرح دروس المنهج فصلاً فصلاً — علمي وأدبي</span>
+      <span class="btn btn-block">ادخل إلى الدروس ←</span>
+    </a>
+    <a class="menu-card gold" href="videos.html">
+      <span class="icon-wrap">🎬</span><b>الفيديوهات</b>
+      <span class="desc">فيديوهات الشرح فقط — اختر درسك وشاهده</span>
+      <span class="btn btn-block">شاهد الفيديوهات ←</span>
+    </a>
+    <a class="menu-card amber" href="notifications.html">
+      <span class="icon-wrap">📢</span><b>الإشعارات</b>
+      <span class="desc">مواعيد الامتحانات وتسليم الكراس والتعليمات</span>
+      <span class="btn btn-block">اقرأ الإشعارات ←</span>
+    </a>
+    <a class="menu-card" href="exams.html">
+      <span class="icon-wrap">📝</span><b>الاختبارات</b>
+      <span class="desc">الامتحانات الشهرية والمراجعة ومذكرة الأسئلة</span>
+      <span class="btn btn-block">ابدأ الاختبار ←</span>
+    </a>
+  </div>
+
+  <h2 class="section-title">أحدث الإشعارات</h2>
+  <div id="latest-notifs"><p class="small">جاري التحميل...</p></div>
+  <p><a class="btn btn-ghost" href="notifications.html">عرض كل الإشعارات ←</a></p>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/layout.js"></script>
+<script type="module">
+import { loadCollection, loadLegacyNotifications, esc } from "./js/firebase.js";
+
+const box = document.getElementById("latest-notifs");
+try {
+  const [platform, legacy] = await Promise.all([loadCollection("notifications"), loadLegacyNotifications()]);
+  const all = [...platform, ...legacy]
+    .filter((n) => n.status === "active")
+    .sort((a, b) => (b.isPinned - a.isPinned) || String(b.publishedDate + " " + (b.publishedTime || "")).localeCompare(String(a.publishedDate + " " + (a.publishedTime || ""))));
+  if (!all.length) {
+    box.innerHTML = '<div class="empty">لا توجد إشعارات منشورة حالياً.</div>';
+  } else {
+    box.innerHTML = '<ul class="item-list">' + all.slice(0, 3).map((n) =>
+      '<li class="notif' + (n.isPinned ? " pinned" : "") + '">' +
+        '<div class="n-type">' + esc(n.isPinned ? "📌 مثبّت" : "إشعار") + ' &nbsp;·&nbsp; <span class="n-date">' + esc(n.publishedDate || "") + "</span></div>" +
+        "<h3>" + esc(n.title) + "</h3>" +
+        "<p>" + esc(n.body) + "</p>" +
+      "</li>").join("") + "</ul>";
+  }
+} catch (e) {
+  box.innerHTML = '<div class="empty">تعذّر تحميل الإشعارات الآن. تحققي من الاتصال بالإنترنت.</div>';
+}
+</script>
+</body>
 </html>

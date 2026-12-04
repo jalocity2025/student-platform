@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الاختبارات والمراجعة | منصة تقنية المعلومات التعليمية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b5c3f'/%3E%3Ctext x='24' y='34' font-size='26' font-family='Arial' font-weight='bold' fill='%23c9a227' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="container">
+  <div class="page-head"><h1>الاختبارات والمراجعة</h1>
+  <p>الامتحانات الشهرية والمراجعة ومذكرة الأسئلة.</p></div>
+  <div id="content"><p class="small">جاري التحميل...</p></div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/layout.js"></script>
+<script type="module">
+import { get, ref, db, esc } from "./js/firebase.js";
+
+const DEFAULTS = {
+  quizzesReviewUrl: "https://jalocity2025.github.io/quiz-test",
+  monthlyExamsUrl: "https://jalocity2025.github.io/tests/",
+  questionBankPdfUrl: "",
+  questionBankDescription: "مذكرة شاملة لأسئلة وتدريبات مادة تقنية المعلومات لطلاب الصف الثالث الثانوي (القسم العلمي)، منظمة حسب فصول المنهج الدراسي.",
+};
+
+const box = document.getElementById("content");
+let links = { ...DEFAULTS };
+try {
+  const snap = await get(ref(db, "platform/settings"));
+  if (snap.val()) links = { ...links, ...snap.val() };
+} catch (e) { /* تبقى الروابط الافتراضية */ }
+
+function card(icon, title, desc, url, btnLabel) {
+  const inner = url
+    ? '<p><a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(btnLabel) + " ←</a></p>"
+    : '<p class="small">مذكرة الأسئلة ستُنشر هنا قريباً.</p>';
+  return '<div class="card"><h3>' + icon + " " + esc(title) + "</h3><p>" + esc(desc) + "</p>" + inner + "</div>";
+}
+
+box.innerHTML =
+  card("📝", "الامتحانات الشهرية", "امتحانات تقنية المعلومات الشهرية — اختر امتحانك وأدخل رقم جلوسك.", links.monthlyExamsUrl, "فتح صفحة الامتحانات") +
+  card("🔁", "تطبيق مراجعة الأسئلة", "راجع أسئلة المنهج سؤالاً سؤالاً مع الإجابة الصحيحة.", links.quizzesReviewUrl, "فتح تطبيق المراجعة") +
+  card("📕", "مذكرة الأسئلة", links.questionBankDescription, links.questionBankPdfUrl, "فتح المذكرة");
+</script>
+</body>
+</html>
