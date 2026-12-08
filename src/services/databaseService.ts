@@ -7,6 +7,7 @@ import type {
   Lesson,
   PlatformNotification,
   SchoolActivity,
+  SchoolProject,
   SummaryItem,
 } from '../types/platform';
 
@@ -38,6 +39,7 @@ export function normalizeLegacyNotification(
 
   return {
     id: `legacy-${raw.id ?? key}`,
+    legacyKey: key,
     title: titleText,
     body: contentText,
     type: extractedUrl ? 'new_page_link' : 'general_announcement',
@@ -125,7 +127,7 @@ export function subscribeLegacyNotifications(
 
 // Subscriptions to new /platform/* nodes
 export function subscribePlatformCollection<T extends { id: string }>(
-  nodeName: 'chapters' | 'lessons' | 'summaries' | 'activities' | 'schoolActivities' | 'notifications',
+  nodeName: 'chapters' | 'lessons' | 'summaries' | 'activities' | 'schoolActivities' | 'schoolProjects' | 'notifications',
   callback: (items: T[]) => void,
   onError?: (error: Error) => void,
 ) {
@@ -228,6 +230,14 @@ export async function deleteSchoolActivity(activityId: string) {
   await remove(ref(rtdb, `platform/schoolActivities/${activityId}`));
 }
 
+export async function saveSchoolProject(project: SchoolProject) {
+  await set(ref(rtdb, `platform/schoolProjects/${project.id}`), stripUndefinedDeep(project));
+}
+
+export async function deleteSchoolProject(projectId: string) {
+  await remove(ref(rtdb, `platform/schoolProjects/${projectId}`));
+}
+
 export async function savePlatformNotification(notification: PlatformNotification) {
   await set(
     ref(rtdb, `platform/notifications/${notification.id}`),
@@ -237,6 +247,23 @@ export async function savePlatformNotification(notification: PlatformNotificatio
 
 export async function deletePlatformNotification(notificationId: string) {
   await remove(ref(rtdb, `platform/notifications/${notificationId}`));
+}
+
+/** Update only the two fields that exist in the original legacy notification format. */
+export async function updateLegacyNotification(
+  legacyKey: string,
+  title: string,
+  body: string,
+) {
+  await update(ref(rtdb, `notifications/${legacyKey}`), {
+    title,
+    content: body,
+  });
+}
+
+/** Delete one legacy notification by its original Firebase key. */
+export async function deleteLegacyNotification(legacyKey: string) {
+  await remove(ref(rtdb, `notifications/${legacyKey}`));
 }
 
 export async function updatePlatformSettings(settings: Partial<ExternalLinksSettings>) {
