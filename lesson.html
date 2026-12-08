@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الدرس | منصة تقنية المعلومات التعليمية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b5c3f'/%3E%3Ctext x='24' y='34' font-size='26' font-family='Arial' font-weight='bold' fill='%23c9a227' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="container">
+  <p style="margin-top:18px"><a href="lessons.html">← العودة إلى قائمة الدروس</a></p>
+  <div id="content"><p class="small">جاري تحميل الدرس...</p></div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/layout.js"></script>
+<script type="module">
+import { loadCollection, youtubeId, esc } from "./js/firebase.js";
+
+const box = document.getElementById("content");
+const id = new URLSearchParams(location.search).get("id");
+if (!id) {
+  box.innerHTML = '<div class="empty">لم يُحدد درس. عودي إلى <a href="lessons.html">قائمة الدروس</a>.</div>';
+} else {
+  try {
+    const [lessons, chapters] = await Promise.all([loadCollection("lessons"), loadCollection("chapters")]);
+    const lesson = lessons.find((l) => l.id === id);
+    if (!lesson) {
+      box.innerHTML = '<div class="empty">الدرس غير موجود أو غير منشور.</div>';
+    } else {
+      const ch = chapters.find((c) => c.id === lesson.chapterId);
+      const vid = youtubeId(lesson.videoUrl || "");
+      let html = "<h1>" + esc(lesson.title) + "</h1>";
+      if (ch) html += '<p class="meta">الفصل ' + esc(ch.order) + " — " + esc(ch.title) + " &nbsp;|&nbsp; " + (lesson.sectionId === "scientific" ? "القسم العلمي" : "القسم الأدبي") + "</p>";
+      if (vid) {
+        html += '<div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/' + vid + '?rel=0&cc_load_policy=1" title="' + esc(lesson.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+        html += '<p><a href="https://www.youtube.com/watch?v=' + vid + '" target="_blank" rel="noopener">فتح الفيديو في يوتيوب</a></p>';
+      }
+      html += '<div class="lesson-body">' + esc(lesson.content || "") + "</div>";
+      if (lesson.summaryText) html += '<div class="summary-box"><b>ملخص الدرس:</b><br>' + esc(lesson.summaryText) + "</div>";
+      if (lesson.attachments && lesson.attachments.length) {
+        html += "<h2>ملفات مرفقة</h2><ul>" + lesson.attachments.map((a) =>
+          '<li><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + "</a></li>").join("") + "</ul>";
+      }
+      box.innerHTML = html;
+      document.title = lesson.title + " | منصة تقنية المعلومات التعليمية";
+    }
+  } catch (e) {
+    box.innerHTML = '<div class="empty">تعذّر تحميل الدرس الآن. تحققي من الاتصال بالإنترنت.</div>';
+  }
+}
+</script>
+</body>
+</html>
