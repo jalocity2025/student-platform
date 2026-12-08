@@ -127,6 +127,7 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
   const [actChapterId, setActChapterId] = useState('');
   const [actLessonId, setActLessonId] = useState('');
   const [actTitle, setActTitle] = useState('');
+  const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
   const [actDesc, setActDesc] = useState('');
   const [actQuestions, setActQuestions] = useState<ActivityQuestion[]>([]);
   const [qType, setQType] = useState<ActivityQuestionType>('mcq');
@@ -176,12 +177,25 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
       fail(err);
     }
   };
-
+const handleEditLesson = (lesson: Lesson) => {
+  setEditingLessonId(lesson.id);
+  setLessonTrack(lesson.sectionId);
+  setLessonChapterId(lesson.chapterId);
+  setLessonOrder(lesson.order);
+  setLessonTitle(lesson.title);
+  setLessonContent(lesson.content);
+  setLessonSummary(lesson.summaryText || '');
+  setLessonVideoUrl(lesson.videoUrl || '');
+  setLessonFileTitle(lesson.attachments?.[0]?.title || '');
+  setLessonFileUrl(lesson.attachments?.[0]?.url || '');
+  setStatusMessage('يمكنك الآن تعديل بيانات الدرس ثم حفظ التغييرات.');
+  setErrorMessage(null);
+};
   const handleSaveLesson = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const payload: Lesson = {
-        id: makeId('ls'),
+    id: editingLessonId ?? makeId('ls'),
         sectionId: lessonTrack,
         chapterId: lessonChapterId,
         order: Number(lessonOrder) || 1,
@@ -199,7 +213,9 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
                 },
               ]
             : undefined,
-        isPublished: true,
+       isPublished: editingLessonId
+  ? (lessons.find((lesson) => lesson.id === editingLessonId)?.isPublished ?? true)
+  : true,
         updatedAt: new Date().toISOString().slice(0, 10),
       };
       await saveLesson(payload);
@@ -209,6 +225,7 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
       setLessonVideoUrl('');
       setLessonFileTitle('');
       setLessonFileUrl('');
+      setEditingLessonId(null);
       notify('تم حفظ الدرس بنجاح.');
     } catch (err) {
       fail(err);
@@ -572,8 +589,8 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
             className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4"
           >
             <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-              إضافة درس جديد
-            </h3>
+  {editingLessonId ? 'تعديل بيانات الدرس' : 'إضافة درس جديد'}
+</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-semibold mb-1">القسم</label>
@@ -680,7 +697,7 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#0F2942] dark:bg-sky-600 text-white text-sm font-bold cursor-pointer"
             >
               <Save className="w-4 h-4" aria-hidden="true" />
-              <span>نشر الدرس</span>
+              <span>{editingLessonId ? 'حفظ التعديلات' : 'نشر الدرس'}</span>
             </button>
           </form>
 
@@ -700,6 +717,14 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
+                  <button
+  type="button"
+  onClick={() => handleEditLesson(l)}
+  className="p-2 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
+  aria-label={`تعديل ${l.title}`}
+>
+  تعديل
+</button>
                   <button
                     type="button"
                     onClick={() => saveLesson({ ...l, isPublished: !l.isPublished })}
