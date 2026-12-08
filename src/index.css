@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Cairo', 'Tajawal', system-ui, sans-serif;
+    --font-body: 'Tajawal', 'Cairo', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  html {
+    font-family: var(--font-body);
+    font-size: 17px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* Readability baseline: enlarge ordinary page text and tiny metadata labels site-wide. */
+@layer utilities {
+  .text-xs {
+    font-size: 0.82rem !important;
+    line-height: 1.65 !important;
+  }
+
+  .text-sm {
+    font-size: 0.95rem !important;
+    line-height: 1.7 !important;
+  }
+
+  [class~="text-[10px]"],
+  [class~="text-[11px]"] {
+    font-size: 0.78rem !important;
+    line-height: 1.55 !important;
+  }
+
+  [class~="text-[12px]"] {
+    font-size: 0.84rem !important;
+    line-height: 1.6 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  @layer base {
+    html { font-size: 16px; }
+  }
+}
+
+
+/* Platform-wide typography: keep all readable interface text bold and high-contrast.
+   Headings remain heavier to preserve a clear visual hierarchy. */
+@layer base {
+  body,
+  body *:not(svg):not(path):not(g):not(circle):not(rect):not(line):not(polyline):not(polygon):not(defs):not(script):not(style) {
+    font-weight: 700 !important;
+  }
+
+  body :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 800 !important;
+  }
+}
