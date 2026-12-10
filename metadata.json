@@ -1,0 +1,6 @@
+{
+  "name": "منصة تقنية المعلومات التعليمية",
+  "description": "منصة تعليمية تفاعلية لطلاب الصف الثالث الثانوي (القسم العلمي والأدبي) في مادة تقنية المعلومات – ثانوية صلاح الدين جالو، إعداد الأستاذ محمد عيادة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

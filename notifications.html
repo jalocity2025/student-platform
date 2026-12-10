@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الإشعارات | منصة تقنية المعلومات التعليمية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b5c3f'/%3E%3Ctext x='24' y='34' font-size='26' font-family='Arial' font-weight='bold' fill='%23c9a227' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="container">
+  <div class="page-head"><h1>الإشعارات والإعلانات</h1>
+  <p>مواعيد الامتحانات وتسليم الكراس والتعليمات المهمة.</p></div>
+
+  <div class="tabs" id="target-tabs">
+    <button type="button" data-target="all_targets" class="active">الجميع</button>
+    <button type="button" data-target="all">عام لكل الطلاب</button>
+    <button type="button" data-target="scientific">القسم العلمي</button>
+    <button type="button" data-target="literary">القسم الأدبي</button>
+  </div>
+
+  <div id="content"><p class="small">جاري تحميل الإشعارات...</p></div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/layout.js"></script>
+<script type="module">
+import { loadCollection, loadLegacyNotifications, esc } from "./js/firebase.js";
+
+const TYPE_LABELS = {
+  monthly_exam_schedule: "مواعيد الامتحانات الشهرية",
+  quiz_schedule: "مواعيد الاختبارات",
+  homework_due: "التنبيه بتسليم التمارين",
+  notebook_due: "التنبيه بتسليم الكراس",
+  school_activity: "الإعلان عن نشاط مدرسي",
+  new_lesson: "الإعلان عن درس جديد",
+  new_summary: "الإعلان عن ملخص جديد",
+  new_video: "الإعلان عن فيديو جديد",
+  new_question_bank: "الإعلان عن مذكرة جديدة",
+  new_page_link: "نشر رابط صفحة جديدة",
+  general_announcement: "إعلانات عامة",
+  important_instructions: "تعليمات مهمة للطلاب",
+};
+
+const box = document.getElementById("content");
+let all = [];
+let filter = "all_targets";
+
+function render() {
+  document.querySelectorAll("#target-tabs button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.target === filter));
+  const list = all
+    .filter((n) => n.status === "active")
+    .filter((n) => (filter === "all_targets" ? true : n.targetSection === filter))
+    .sort((a, b) => (b.isPinned - a.isPinned) || String(b.publishedDate + " " + (b.publishedTime || "")).localeCompare(String(a.publishedDate + " " + (a.publishedTime || ""))));
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">لا توجد إشعارات مطابقة حالياً.</div>';
+    return;
+  }
+  box.innerHTML = '<ul class="item-list">' + list.map((n) =>
+    '<li class="notif' + (n.isPinned ? " pinned" : "") + '">' +
+      '<div><span class="n-type">' + esc(TYPE_LABELS[n.type] || "إعلان") + "</span> · " +
+      '<span class="n-date">' + esc(n.targetSection === "all" ? "جميع الطلاب" : n.targetSection === "scientific" ? "القسم العلمي" : "القسم الأدبي") + "</span>" +
+      (n.publishedDate ? ' · <span class="n-date">' + esc(n.publishedDate) + " " + esc(n.publishedTime || "") + "</span>" : "") +
+      (n.isPinned ? ' · <span class="n-type">📌 مثبّت</span>' : "") + "</div>" +
+      "<h3>" + esc(n.title) + "</h3>" +
+      "<p>" + esc(n.body) + "</p>" +
+      (n.linkUrl ? '<p><a href="' + esc(n.linkUrl) + '" target="_blank" rel="noopener">فتح الرابط المرتبط ←</a></p>' : "") +
+    "</li>").join("") + "</ul>";
+}
+
+document.querySelectorAll("#target-tabs button").forEach((b) =>
+  b.addEventListener("click", () => { filter = b.dataset.target; render(); }));
+
+try {
+  const [platform, legacy] = await Promise.all([loadCollection("notifications"), loadLegacyNotifications()]);
+  all = [...platform, ...legacy];
+  render();
+} catch (e) {
+  box.innerHTML = '<div class="empty">تعذّر تحميل الإشعارات الآن. تحققي من الاتصال بالإنترنت.</div>';
+}
+</script>
+</body>
+</html>

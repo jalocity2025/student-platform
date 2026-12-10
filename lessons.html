@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الدروس | منصة تقنية المعلومات التعليمية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b5c3f'/%3E%3Ctext x='24' y='34' font-size='26' font-family='Arial' font-weight='bold' fill='%23c9a227' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="container">
+  <div class="page-head"><h1>الدروس</h1>
+  <p>اختر القسم، ثم الفصل، ثم الدرس.</p></div>
+
+  <div class="tabs" id="track-tabs">
+    <button type="button" data-track="scientific" class="active">القسم العلمي</button>
+    <button type="button" data-track="literary">القسم الأدبي</button>
+  </div>
+
+  <div id="content"><p class="small">جاري تحميل الدروس...</p></div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/layout.js"></script>
+<script type="module">
+import { loadCollection, esc } from "./js/firebase.js";
+
+const box = document.getElementById("content");
+let chapters = [], lessons = [];
+let track = new URLSearchParams(location.search).get("track") === "literary" ? "literary" : "scientific";
+
+function render() {
+  document.querySelectorAll("#track-tabs button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.track === track));
+  const chs = chapters.filter((c) => c.sectionId === track && c.isPublished !== false);
+  if (!chs.length) {
+    box.innerHTML = '<div class="empty">لا توجد فصول منشورة بعد في ' + (track === "scientific" ? "القسم العلمي" : "القسم الأدبي") + '.<br>تُضاف الفصول والدروس من لوحة المعلم.</div>';
+    return;
+  }
+  box.innerHTML = chs.map((ch) => {
+    const ls = lessons.filter((l) => l.chapterId === ch.id && l.sectionId === track && l.isPublished !== false);
+    const items = ls.length
+      ? '<ul class="item-list">' + ls.map((l) =>
+          '<li><a href="lesson.html?id=' + encodeURIComponent(l.id) + '">' + esc(l.title) + "</a>" +
+          (l.summaryText ? '<div class="meta">' + esc(l.summaryText) + "</div>" : "") + "</li>").join("") + "</ul>"
+      : '<p class="small">لا توجد دروس منشورة في هذا الفصل بعد.</p>';
+    return '<div class="card"><h3>الفصل ' + esc(ch.order) + " — " + esc(ch.title) + "</h3>" +
+      (ch.description ? "<p>" + esc(ch.description) + "</p>" : "") + items + "</div>";
+  }).join("");
+}
+
+document.querySelectorAll("#track-tabs button").forEach((b) =>
+  b.addEventListener("click", () => { track = b.dataset.track; render(); }));
+
+try {
+  [chapters, lessons] = await Promise.all([loadCollection("chapters"), loadCollection("lessons")]);
+  render();
+} catch (e) {
+  box.innerHTML = '<div class="empty">تعذّر تحميل الدروس الآن. تحققي من الاتصال بالإنترنت.</div>';
+}
+</script>
+</body>
+</html>

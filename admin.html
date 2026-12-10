@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المعلم | منصة تقنية المعلومات التعليمية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230b5c3f'/%3E%3Ctext x='24' y='34' font-size='26' font-family='Arial' font-weight='bold' fill='%23c9a227' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+
+<main class="container">
+  <h1>لوحة المعلم</h1>
+
+  <!-- تسجيل الدخول -->
+  <div id="login-box" class="card">
+    <h3>تسجيل دخول المعلم</h3>
+    <form id="login-form">
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="login-email" required dir="ltr" style="text-align:right" placeholder="example@gmail.com">
+      <label>كلمة المرور</label>
+      <input type="password" id="login-password" required>
+      <p><button class="btn" type="submit" id="login-btn">دخول</button></p>
+      <div id="login-msg"></div>
+    </form>
+  </div>
+
+  <!-- اللوحة -->
+  <div id="admin-box" style="display:none">
+    <div class="admin-bar">
+      <span>مرحباً، <b id="admin-email"></b></span>
+      <button class="btn btn-ghost btn-small" id="logout-btn" type="button">تسجيل الخروج</button>
+    </div>
+
+    <div class="tabs" id="admin-tabs">
+      <button type="button" data-tab="notifications" class="active">الإشعارات</button>
+      <button type="button" data-tab="chapters">الفصول</button>
+      <button type="button" data-tab="lessons">الدروس</button>
+      <button type="button" data-tab="links">الروابط</button>
+    </div>
+    <div id="admin-msg"></div>
+
+    <!-- الإشعارات -->
+    <section id="tab-notifications">
+      <div class="card">
+        <h3 id="notif-form-title">نشر إشعار جديد</h3>
+        <form id="notif-form">
+          <label>عنوان الإشعار</label>
+          <input type="text" id="n-title" required placeholder="مثال: تم نشر صفحة مراجعة الفصل الأول">
+          <label>نص الإشعار</label>
+          <textarea id="n-body" rows="3" required placeholder="نص الإشعار أو التعليمات..."></textarea>
+          <label>نوع الإشعار</label>
+          <select id="n-type">
+            <option value="general_announcement">إعلانات عامة</option>
+            <option value="monthly_exam_schedule">مواعيد الامتحانات الشهرية</option>
+            <option value="quiz_schedule">مواعيد الاختبارات</option>
+            <option value="homework_due">التنبيه بتسليم التمارين</option>
+            <option value="notebook_due">التنبيه بتسليم الكراس</option>
+            <option value="school_activity">الإعلان عن نشاط مدرسي</option>
+            <option value="new_lesson">الإعلان عن درس جديد</option>
+            <option value="new_summary">الإعلان عن ملخص جديد</option>
+            <option value="new_video">الإعلان عن فيديو جديد</option>
+            <option value="new_question_bank">الإعلان عن مذكرة جديدة</option>
+            <option value="new_page_link">نشر رابط صفحة جديدة</option>
+            <option value="important_instructions">تعليمات مهمة للطلاب</option>
+          </select>
+          <label>القسم المستهدف</label>
+          <select id="n-target">
+            <option value="all">جميع الطلاب</option>
+            <option value="scientific">القسم العلمي فقط</option>
+            <option value="literary">القسم الأدبي فقط</option>
+          </select>
+          <label>رابط مرتبط بالإعلان (اختياري)</label>
+          <input type="url" id="n-link" dir="ltr" style="text-align:right" placeholder="https://...">
+          <label>الأولوية</label>
+          <select id="n-priority">
+            <option value="normal">عادي</option>
+            <option value="important">مهم</option>
+            <option value="urgent">عاجل</option>
+          </select>
+          <div class="check-row"><input type="checkbox" id="n-pinned"><label for="n-pinned" style="margin:0">تثبيت الإشعار في الأعلى</label></div>
+          <p>
+            <button class="btn" type="submit" id="n-submit">نشر الإشعار الآن</button>
+            <button class="btn btn-ghost" type="button" id="n-cancel" style="display:none">إلغاء التعديل</button>
+          </p>
+        </form>
+      </div>
+      <h3>الإشعارات المنشورة</h3>
+      <div id="notif-list"><p class="small">جاري التحميل...</p></div>
+    </section>
+
+    <!-- الفصول -->
+    <section id="tab-chapters" style="display:none">
+      <div class="card">
+        <h3>إضافة فصول المنهج الجاهزة — بضغطة واحدة</h3>
+        <p>إن كانت الفصول غير موجودة بعد، أضيفيها جاهزة بأسمائها الصحيحة:</p>
+        <p>
+          <button class="btn" type="button" id="seed-sci">إضافة فصول العلمي الستة</button>
+          <button class="btn" type="button" id="seed-lit">إضافة فصول الأدبي الستة</button>
+        </p>
+        <p class="small">الفصول الموجودة أصلاً لن تتكرر.</p>
+      </div>
+      <div class="card">
+        <h3 id="ch-form-title">إضافة فصل جديد</h3>
+        <form id="ch-form">
+          <label>القسم</label>
+          <select id="c-section">
+            <option value="scientific">القسم العلمي</option>
+            <option value="literary">القسم الأدبي</option>
+          </select>
+          <label>رقم الفصل</label>
+          <input type="number" id="c-order" value="1" min="1" max="20">
+          <label>عنوان الفصل</label>
+          <input type="text" id="c-title" required placeholder="مثال: المصفوفات">
+          <label>وصف مختصر (اختياري)</label>
+          <input type="text" id="c-desc" placeholder="سطر واحد عن محتوى الفصل">
+          <p>
+            <button class="btn" type="submit" id="c-submit">حفظ الفصل</button>
+            <button class="btn btn-ghost" type="button" id="c-cancel" style="display:none">إلغاء التعديل</button>
+          </p>
+        </form>
+      </div>
+      <h3>الفصول الحالية</h3>
+      <div id="ch-list"><p class="small">جاري التحميل...</p></div>
+    </section>
+
+    <!-- الدروس -->
+    <section id="tab-lessons" style="display:none">
+      <div class="card">
+        <h3 id="ls-form-title">إضافة درس جديد</h3>
+        <form id="ls-form">
+          <label>القسم</label>
+          <select id="l-section">
+            <option value="scientific">القسم العلمي</option>
+            <option value="literary">القسم الأدبي</option>
+          </select>
+          <label>الفصل</label>
+          <select id="l-chapter"></select>
+          <label>ترتيب الدرس داخل الفصل</label>
+          <input type="number" id="l-order" value="1" min="1" max="50">
+          <label>عنوان الدرس</label>
+          <input type="text" id="l-title" required placeholder="مثال: مفهوم الوسائط المتعددة وعناصرها">
+          <label>شرح الدرس</label>
+          <textarea id="l-content" rows="8" required placeholder="اكتبي شرح الدرس هنا... (كل سطر في فقرة مستقلة)"></textarea>
+          <label>ملخص الدرس (اختياري)</label>
+          <textarea id="l-summary" rows="2" placeholder="سطور قليلة تلخص الدرس"></textarea>
+          <label>رابط فيديو يوتيوب للدرس (اختياري)</label>
+          <input type="url" id="l-video" dir="ltr" style="text-align:right" placeholder="https://www.youtube.com/watch?v=...">
+          <div class="check-row"><input type="checkbox" id="l-published" checked><label for="l-published" style="margin:0">منشور للطلاب</label></div>
+          <p>
+            <button class="btn" type="submit" id="l-submit">حفظ الدرس</button>
+            <button class="btn btn-ghost" type="button" id="l-cancel" style="display:none">إلغاء التعديل</button>
+          </p>
+        </form>
+      </div>
+      <h3>الدروس الحالية</h3>
+      <div id="ls-list"><p class="small">جاري التحميل...</p></div>
+    </section>
+
+    <!-- الروابط -->
+    <section id="tab-links" style="display:none">
+      <div class="card">
+        <h3>روابط صفحة الاختبارات والمراجعة</h3>
+        <form id="links-form">
+          <label>رابط الامتحانات الشهرية</label>
+          <input type="url" id="lk-exams" dir="ltr" style="text-align:right">
+          <label>رابط تطبيق مراجعة الأسئلة</label>
+          <input type="url" id="lk-quiz" dir="ltr" style="text-align:right">
+          <label>رابط مذكرة الأسئلة (PDF — اختياري)</label>
+          <input type="url" id="lk-bank" dir="ltr" style="text-align:right" placeholder="اتركيه فارغاً إن لم تُرفع بعد">
+          <p><button class="btn" type="submit">حفظ الروابط</button></p>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/layout.js"></script>
+<script type="module">
+import {
+  auth, db, signInWithEmailAndPassword, onAuthStateChanged, signOut,
+  ref, get, set, loadCollection, saveItem, deleteItem, newId, checkIsAdmin, esc,
+} from "./js/firebase.js";
+
+const $ = (id) => document.getElementById(id);
+const msgBox = $("admin-msg");
+function ok(t) { msgBox.innerHTML = '<div class="msg msg-ok">' + esc(t) + "</div>"; }
+function fail(t) { msgBox.innerHTML = '<div class="msg msg-err">' + esc(t) + "</div>"; }
+
+let chapters = [], lessons = [], notifications = [];
+let editingNotif = null, editingChapter = null, editingLesson = null;
+
+// ---------- تسجيل الدخول ----------
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("login-btn");
+  btn.disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, $("login-email").value.trim(), $("login-password").value);
+  } catch (err) {
+    $("login-msg").innerHTML = '<div class="msg msg-err">بيانات الدخول غير صحيحة، أو لا يوجد اتصال. تأكدي من البريد وكلمة المرور.</div>';
+    btn.disabled = false;
+  }
+});
+$("logout-btn").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    $("login-box").style.display = "";
+    $("admin-box").style.display = "none";
+    $("login-btn").disabled = false;
+    return;
+  }
+  const isAdmin = await checkIsAdmin(user);
+  if (!isAdmin) {
+    $("login-msg").innerHTML = '<div class="msg msg-err">هذا الحساب ليس لديه صلاحية إدارة المنصة.</div>';
+    $("login-btn").disabled = false;
+    return;
+  }
+  $("admin-email").textContent = user.email;
+  $("login-box").style.display = "none";
+  $("admin-box").style.display = "";
+  await reloadAll();
+});
+
+// ---------- التبويبات ----------
+document.querySelectorAll("#admin-tabs button").forEach((b) =>
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#admin-tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    ["notifications", "chapters", "lessons", "links"].forEach((t) =>
+      $("tab-" + t).style.display = t === b.dataset.tab ? "" : "none");
+    msgBox.innerHTML = "";
+  }));
+
+async function reloadAll() {
+  [chapters, lessons, notifications] = await Promise.all([
+    loadCollection("chapters"), loadCollection("lessons"), loadCollection("notifications"),
+  ]);
+  renderNotifs(); renderChapters(); renderLessons(); fillChapterSelect(); await fillLinks();
+}
+
+// ---------- الإشعارات ----------
+function renderNotifs() {
+  const box = $("notif-list");
+  const list = [...notifications].sort((a, b) => (b.isPinned - a.isPinned) || String(b.publishedDate + " " + (b.publishedTime || "")).localeCompare(String(a.publishedDate + " " + (a.publishedTime || ""))));
+  if (!list.length) { box.innerHTML = '<div class="empty">لا توجد إشعارات منشورة بعد.</div>'; return; }
+  box.innerHTML = '<ul class="item-list">' + list.map((n) =>
+    '<li class="notif' + (n.isPinned ? " pinned" : "") + '">' +
+      "<b>" + esc(n.title) + "</b> " +
+      '<span class="meta">(' + esc(n.targetSection === "all" ? "جميع الطلاب" : n.targetSection === "scientific" ? "علمي" : "أدبي") + " — " + esc(n.publishedDate || "") + " — " + esc(n.status === "archived" ? "مؤرشف" : "نشط") + ")</span>" +
+      "<div>" + esc(n.body) + "</div>" +
+      '<div class="row-actions" style="margin-top:8px">' +
+        '<button type="button" class="btn btn-small" data-edit-notif="' + n.id + '">تعديل</button>' +
+        '<button type="button" class="btn btn-ghost btn-small" data-pin-notif="' + n.id + '">' + (n.isPinned ? "إلغاء التثبيت" : "تثبيت") + "</button>" +
+        '<button type="button" class="btn btn-ghost btn-small" data-arch-notif="' + n.id + '">' + (n.status === "active" ? "أرشفة" : "إعادة نشر") + "</button>" +
+        '<button type="button" class="btn btn-danger btn-small" data-del-notif="' + n.id + '">حذف</button>' +
+      "</div></li>").join("") + "</ul>";
+
+  box.querySelectorAll("[data-edit-notif]").forEach((b) => b.addEventListener("click", () => {
+    const n = notifications.find((x) => x.id === b.dataset.editNotif);
+    if (!n) return;
+    editingNotif = n;
+    $("n-title").value = n.title || "";
+    $("n-body").value = n.body || "";
+    $("n-type").value = n.type || "general_announcement";
+    $("n-target").value = n.targetSection || "all";
+    $("n-link").value = n.linkUrl || "";
+    $("n-priority").value = n.priority || "normal";
+    $("n-pinned").checked = !!n.isPinned;
+    $("notif-form-title").textContent = "تعديل الإشعار";
+    $("n-submit").textContent = "حفظ التعديلات";
+    $("n-cancel").style.display = "";
+    $("notif-form").scrollIntoView({ behavior: "smooth" });
+  }));
+  box.querySelectorAll("[data-pin-notif]").forEach((b) => b.addEventListener("click", async () => {
+    const n = notifications.find((x) => x.id === b.dataset.pinNotif);
+    await saveItem("notifications", { ...n, isPinned: !n.isPinned });
+    await reloadAll(); ok("تم تحديث التثبيت.");
+  }));
+  box.querySelectorAll("[data-arch-notif]").forEach((b) => b.addEventListener("click", async () => {
+    const n = notifications.find((x) => x.id === b.dataset.archNotif);
+    await saveItem("notifications", { ...n, status: n.status === "active" ? "archived" : "active" });
+    await reloadAll(); ok("تم تحديث حالة الإشعار.");
+  }));
+  box.querySelectorAll("[data-del-notif]").forEach((b) => b.addEventListener("click", async () => {
+    const n = notifications.find((x) => x.id === b.dataset.delNotif);
+    if (!confirm("حذف الإشعار «" + (n ? n.title : "") + "» نهائياً؟")) return;
+    await deleteItem("notifications", b.dataset.delNotif);
+    await reloadAll(); ok("تم حذف الإشعار.");
+  }));
+}
+
+$("notif-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const now = new Date();
+  const item = editingNotif ? { ...editingNotif } : {
+    id: newId("notif"),
+    publishedDate: now.toISOString().slice(0, 10),
+    publishedTime: now.toTimeString().slice(0, 5),
+    status: "active",
+    source: "platform",
+  };
+  item.title = $("n-title").value.trim();
+  item.body = $("n-body").value.trim();
+  item.type = $("n-type").value;
+  item.targetSection = $("n-target").value;
+  item.linkUrl = $("n-link").value.trim() || undefined;
+  item.priority = $("n-priority").value;
+  item.isPinned = $("n-pinned").checked;
+  if (!item.title || !item.body) { fail("اكتبي عنوان الإشعار ونصه."); return; }
+  try {
+    await saveItem("notifications", item);
+    editingNotif = null;
+    $("notif-form").reset();
+    $("notif-form-title").textContent = "نشر إشعار جديد";
+    $("n-submit").textContent = "نشر الإشعار الآن";
+    $("n-cancel").style.display = "none";
+    await reloadAll(); ok("تم نشر الإشعار بنجاح.");
+  } catch (err) { fail("تعذّر الحفظ. تحققي من الاتصال."); }
+});
+$("n-cancel").addEventListener("click", () => {
+  editingNotif = null;
+  $("notif-form").reset();
+  $("notif-form-title").textContent = "نشر إشعار جديد";
+  $("n-submit").textContent = "نشر الإشعار الآن";
+  $("n-cancel").style.display = "none";
+});
+
+// ---------- الفصول ----------
+const SEED_CHAPTERS = {
+  scientific: [
+    [1, "أمن المعلومات والجرائم الإلكترونية"], [2, "الحكومة الإلكترونية"],
+    [3, "القوانين والتشريعات والملكية الفكرية"], [4, "فيجوال بيسك: البيئة والأدوات والمتغيرات والجمل"],
+    [5, "المصفوفات"], [6, "الإجراءات الفرعية والدوال"],
+  ],
+  literary: [
+    [1, "أمن المعلومات والجرائم الإلكترونية"], [2, "الحكومة الإلكترونية"],
+    [3, "القوانين والتشريعات والملكية الفكرية"], [4, "الوسائط المتعددة"],
+    [5, "برنامج Microsoft PowerPoint"], [6, "مؤثرات الحركة"],
+  ],
+};
+
+async function seedChapters(track) {
+  const existing = new Set(chapters.filter((c) => c.sectionId === track).map((c) => c.order));
+  let added = 0;
+  for (const [order, title] of SEED_CHAPTERS[track]) {
+    if (existing.has(order)) continue;
+    await saveItem("chapters", {
+      id: "ch_" + track.slice(0, 3) + "_" + order,
+      sectionId: track, order, title, description: "", isPublished: true,
+    });
+    added++;
+  }
+  await reloadAll();
+  ok(added ? "تمت إضافة " + added + " فصول." : "الفصول موجودة أصلاً، لم تُضف شيئاً جديداً.");
+}
+$("seed-sci").addEventListener("click", () => seedChapters("scientific"));
+$("seed-lit").addEventListener("click", () => seedChapters("literary"));
+
+function renderChapters() {
+  const box = $("ch-list");
+  if (!chapters.length) { box.innerHTML = '<div class="empty">لا توجد فصول بعد.</div>'; return; }
+  const sorted = [...chapters].sort((a, b) => (a.sectionId > b.sectionId ? 1 : -1) || (a.order - b.order));
+  box.innerHTML = '<ul class="item-list">' + sorted.map((c) =>
+    "<li><b>الفصل " + esc(c.order) + " — " + esc(c.title) + "</b> " +
+    '<span class="meta">(' + (c.sectionId === "scientific" ? "علمي" : "أدبي") + ")</span>" +
+    '<div class="row-actions" style="margin-top:8px">' +
+      '<button type="button" class="btn btn-small" data-edit-ch="' + c.id + '">تعديل</button>' +
+      '<button type="button" class="btn btn-danger btn-small" data-del-ch="' + c.id + '">حذف</button>' +
+    "</div></li>").join("") + "</ul>";
+  box.querySelectorAll("[data-edit-ch]").forEach((b) => b.addEventListener("click", () => {
+    const c = chapters.find((x) => x.id === b.dataset.editCh);
+    if (!c) return;
+    editingChapter = c;
+    $("c-section").value = c.sectionId;
+    $("c-order").value = c.order;
+    $("c-title").value = c.title;
+    $("c-desc").value = c.description || "";
+    $("ch-form-title").textContent = "تعديل الفصل";
+    $("c-submit").textContent = "حفظ التعديلات";
+    $("c-cancel").style.display = "";
+    $("ch-form").scrollIntoView({ behavior: "smooth" });
+  }));
+  box.querySelectorAll("[data-del-ch]").forEach((b) => b.addEventListener("click", async () => {
+    const c = chapters.find((x) => x.id === b.dataset.delCh);
+    if (!confirm("حذف الفصل «" + (c ? c.title : "") + "»؟ (دروسه تبقى لكن بلا فصل)")) return;
+    await deleteItem("chapters", b.dataset.delCh);
+    await reloadAll(); ok("تم حذف الفصل.");
+  }));
+}
+
+$("ch-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const item = editingChapter ? { ...editingChapter } : { id: newId("ch"), isPublished: true };
+  item.sectionId = $("c-section").value;
+  item.order = Number($("c-order").value) || 1;
+  item.title = $("c-title").value.trim();
+  item.description = $("c-desc").value.trim();
+  if (!item.title) { fail("اكتبي عنوان الفصل."); return; }
+  try {
+    await saveItem("chapters", item);
+    editingChapter = null;
+    $("ch-form").reset(); $("c-order").value = 1;
+    $("ch-form-title").textContent = "إضافة فصل جديد";
+    $("c-submit").textContent = "حفظ الفصل";
+    $("c-cancel").style.display = "none";
+    await reloadAll(); ok("تم حفظ الفصل.");
+  } catch (err) { fail("تعذّر الحفظ. تحققي من الاتصال."); }
+});
+$("c-cancel").addEventListener("click", () => {
+  editingChapter = null;
+  $("ch-form").reset(); $("c-order").value = 1;
+  $("ch-form-title").textContent = "إضافة فصل جديد";
+  $("c-submit").textContent = "حفظ الفصل";
+  $("c-cancel").style.display = "none";
+});
+
+// ---------- الدروس ----------
+function fillChapterSelect() {
+  const track = $("l-section").value;
+  const chs = chapters.filter((c) => c.sectionId === track);
+  $("l-chapter").innerHTML = chs.length
+    ? chs.map((c) => '<option value="' + c.id + '">الفصل ' + esc(c.order) + " — " + esc(c.title) + "</option>").join("")
+    : '<option value="">لا توجد فصول في هذا القسم بعد</option>';
+}
+$("l-section").addEventListener("change", fillChapterSelect);
+
+function renderLessons() {
+  const box = $("ls-list");
+  if (!lessons.length) { box.innerHTML = '<div class="empty">لا توجد دروس بعد.</div>'; return; }
+  const sorted = [...lessons].sort((a, b) => (a.sectionId > b.sectionId ? 1 : -1) || (a.chapterId > b.chapterId ? 1 : -1) || (a.order - b.order));
+  box.innerHTML = '<ul class="item-list">' + sorted.map((l) => {
+    const ch = chapters.find((c) => c.id === l.chapterId);
+    return "<li><b>" + esc(l.title) + "</b> " +
+      '<span class="meta">(' + (l.sectionId === "scientific" ? "علمي" : "أدبي") + " — " + esc(ch ? "الفصل " + ch.order : "بلا فصل") + " — " + (l.isPublished === false ? "غير منشور" : "منشور") + ")</span>" +
+      '<div class="row-actions" style="margin-top:8px">' +
+        '<a class="btn btn-ghost btn-small" href="lesson.html?id=' + encodeURIComponent(l.id) + '" target="_blank" rel="noopener">عرض</a>' +
+        '<button type="button" class="btn btn-small" data-edit-ls="' + l.id + '">تعديل</button>' +
+        '<button type="button" class="btn btn-danger btn-small" data-del-ls="' + l.id + '">حذف</button>' +
+      "</div></li>";
+  }).join("") + "</ul>";
+  box.querySelectorAll("[data-edit-ls]").forEach((b) => b.addEventListener("click", () => {
+    const l = lessons.find((x) => x.id === b.dataset.editLs);
+    if (!l) return;
+    editingLesson = l;
+    $("l-section").value = l.sectionId;
+    fillChapterSelect();
+    $("l-chapter").value = l.chapterId || "";
+    $("l-order").value = l.order || 1;
+    $("l-title").value = l.title || "";
+    $("l-content").value = l.content || "";
+    $("l-summary").value = l.summaryText || "";
+    $("l-video").value = l.videoUrl || "";
+    $("l-published").checked = l.isPublished !== false;
+    $("ls-form-title").textContent = "تعديل الدرس";
+    $("l-submit").textContent = "حفظ التعديلات";
+    $("l-cancel").style.display = "";
+    $("ls-form").scrollIntoView({ behavior: "smooth" });
+  }));
+  box.querySelectorAll("[data-del-ls]").forEach((b) => b.addEventListener("click", async () => {
+    const l = lessons.find((x) => x.id === b.dataset.delLs);
+    if (!confirm("حذف الدرس «" + (l ? l.title : "") + "» نهائياً؟")) return;
+    await deleteItem("lessons", b.dataset.delLs);
+    await reloadAll(); ok("تم حذف الدرس.");
+  }));
+}
+
+$("ls-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!$("l-chapter").value) { fail("اختاري الفصل أولاً (أضيفي الفصول من تبويب الفصول إن لم توجد)."); return; }
+  const item = editingLesson ? { ...editingLesson } : { id: newId("ls") };
+  item.sectionId = $("l-section").value;
+  item.chapterId = $("l-chapter").value;
+  item.order = Number($("l-order").value) || 1;
+  item.title = $("l-title").value.trim();
+  item.content = $("l-content").value.trim();
+  item.summaryText = $("l-summary").value.trim() || undefined;
+  item.videoUrl = $("l-video").value.trim() || undefined;
+  item.isPublished = $("l-published").checked;
+  if (!item.title || !item.content) { fail("اكتبي عنوان الدرس وشرحه."); return; }
+  try {
+    await saveItem("lessons", item);
+    editingLesson = null;
+    $("ls-form").reset(); $("l-order").value = 1; $("l-published").checked = true;
+    fillChapterSelect();
+    $("ls-form-title").textContent = "إضافة درس جديد";
+    $("l-submit").textContent = "حفظ الدرس";
+    $("l-cancel").style.display = "none";
+    await reloadAll(); ok("تم حفظ الدرس.");
+  } catch (err) { fail("تعذّر الحفظ. تحققي من الاتصال."); }
+});
+$("l-cancel").addEventListener("click", () => {
+  editingLesson = null;
+  $("ls-form").reset(); $("l-order").value = 1; $("l-published").checked = true;
+  fillChapterSelect();
+  $("ls-form-title").textContent = "إضافة درس جديد";
+  $("l-submit").textContent = "حفظ الدرس";
+  $("l-cancel").style.display = "none";
+});
+
+// ---------- الروابط ----------
+async function fillLinks() {
+  try {
+    const snap = await get(ref(db, "platform/settings"));
+    const s = snap.val() || {};
+    $("lk-exams").value = s.monthlyExamsUrl || "https://jalocity2025.github.io/tests/";
+    $("lk-quiz").value = s.quizzesReviewUrl || "https://jalocity2025.github.io/quiz-test";
+    $("lk-bank").value = s.questionBankPdfUrl || "";
+  } catch (e) { /* تبقى القيم الافتراضية */ }
+}
+$("links-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const snap = await get(ref(db, "platform/settings"));
+    const current = snap.val() || {};
+    await set(ref(db, "platform/settings"), {
+      ...current,
+      monthlyExamsUrl: $("lk-exams").value.trim(),
+      quizzesReviewUrl: $("lk-quiz").value.trim(),
+      questionBankPdfUrl: $("lk-bank").value.trim(),
+    });
+    ok("تم حفظ الروابط.");
+  } catch (err) { fail("تعذّر الحفظ. تحققي من الاتصال."); }
+});
+</script>
+</body>
+</html>

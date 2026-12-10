@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "notifications": {
+      ".read": true,
+      ".write": "auth != null && ((auth.token.email === 'jalocity0@gmail.com' && auth.token.email_verified === true) || root.child('platform/admins').child(auth.uid).val() === true)"
+    },
+    "platform": {
+      ".read": true,
+      ".write": "auth != null && ((auth.token.email === 'jalocity0@gmail.com' && auth.token.email_verified === true) || root.child('platform/admins').child(auth.uid).val() === true)",
+      "admins": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email === 'jalocity0@gmail.com' && auth.token.email_verified === true"
+      }
+    }
+  }
+}
