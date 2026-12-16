@@ -59,8 +59,8 @@ export function QuestionBankPage() {
 
       {!pdfUrl ? (
         <EmptyFirebaseSection
-          title="رابط ملف المذكرة غير مضاف بعد"
-          description="التزاماً بعدم وضع ملفات وهمية، سيتم جلب رابط ملف PDF الخاص بمذكرة الأسئلة وفهرس الفصول من إعدادات لوحة تحكم المعلم في Firebase فور إتمام الربط."
+          title="لا توجد مذكرة منشورة بعد"
+          description="مذكرة الأسئلة غير متاحة حالياً. ستظهر هنا عند نشرها."
         />
       ) : (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">

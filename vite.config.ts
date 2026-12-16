@@ -6,7 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-base: '/student-platform/',
+// الافتراضي هو مسار الموقع الحي؛ النسخة التجريبية تُبنى بـ VITE_BASE=/student-platform-test/
+    base: process.env.VITE_BASE || '/student-platform/',
     plugins: [
       react(),
       tailwindcss(),

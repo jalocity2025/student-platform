@@ -30,11 +30,11 @@ export function ExternalPortalView({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              بوابة متكاملة · تطبيق خارجي مستقل
+              منصة تقنية المعلومات
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white text-balance">
               {title}
@@ -51,7 +51,7 @@ export function ExternalPortalView({
                 setShowFrame(true);
                 setFrameLoaded(false);
               }}
-              className={`inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${buttonAccentClass}`}
+              className={`inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[52px] rounded-xl text-base font-extrabold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${buttonAccentClass}`}
             >
               <span>{showFrame ? 'إعادة تحميل العرض داخل المنصة' : primaryButtonLabel}</span>
             </button>
@@ -86,10 +86,6 @@ export function ExternalPortalView({
           <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60">
             <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 truncate">
               <span className="font-semibold text-slate-900 dark:text-slate-200">{title}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono-num truncate" dir="ltr">
-                {url}
-              </span>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -128,13 +124,13 @@ export function ExternalPortalView({
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
                 <span>
-                  يتم الآن تحميل الصفحة الخارجية داخل المنصة. إذا لم تظهر بسبب قيود المتصفح، اضغط على «فتح في نافذة مستقلة».
+                  يتم الآن التحميل… إذا تأخر الظهور اضغط «فتح في نافذة مستقلة».
                 </span>
               </div>
             </div>
           )}
 
-          <div className={isExpanded ? 'flex-1 w-full bg-white' : 'w-full h-[72vh] min-h-[520px] bg-white'}>
+          <div className={isExpanded ? 'flex-1 w-full bg-white' : 'w-full h-[82vh] min-h-[560px] bg-white'}>
             <iframe
               src={url}
               title={title}

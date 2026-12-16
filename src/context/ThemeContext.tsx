@@ -21,9 +21,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     if (saved === 'dark' || saved === 'light') return saved;
 
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
+    // الافتراضي نهاري دائماً؛ لا يبدأ الطالب بالليلي إلا إذا اختاره بنفسه.
+    return 'light';
   });
 
   useEffect(() => {
@@ -37,14 +36,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.setAttribute('data-theme', 'light');
     }
 
-    window.localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setThemeState((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light';
+      try { window.localStorage.setItem(STORAGE_KEY, next); } catch { /* ignore */ }
+      return next;
+    });
   };
 
   const setTheme = (mode: ThemeMode) => {
+    try { window.localStorage.setItem(STORAGE_KEY, mode); } catch { /* ignore */ }
     setThemeState(mode);
   };
 

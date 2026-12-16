@@ -728,7 +728,7 @@ hr.sep { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
 
 .theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 button, a { -webkit-tap-highlight-color: transparent; }
-.site-main .max-w-7xl, .site-main .max-w-6xl, .site-main .max-w-5xl { max-width: 1020px; }
+.site-main .max-w-7xl, .site-main .max-w-6xl, .site-main .max-w-5xl { max-width: 1280px; }
 .site-main [class*="rounded-3xl"], .site-main [class*="rounded-2xl"] { border-radius: var(--radius); }
 .site-main [class*="bg-white"] { background: var(--card); }
 .site-main [class*="border-slate"] { border-color: var(--line); }
@@ -940,4 +940,35 @@ html[data-theme="dark"] .lesson-body a,
 [data-theme="dark"] .lesson-reading-content * {
   color: #f8fafc !important;
   -webkit-text-fill-color: #f8fafc !important;
+}
+/* =====================================================
+   ترويسة هاتف مدمجة: اسم واضح وأزرار كبيرة دون أكل الشاشة
+   ===================================================== */
+@media (max-width: 640px) {
+  .header-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    align-items: center;
+    padding: 6px 0;
+  }
+  .logo-mark { grid-column: 1; grid-row: 1; width: 40px; height: 40px; flex-basis: 40px; }
+  .brand { grid-column: 2; grid-row: 1; max-width: none; min-width: 0; }
+  .site-title { font-size: 16px; line-height: 1.35; }
+  .site-subtitle { display: none; }
+  .menu-toggle { grid-column: 3; grid-row: 1; min-height: 44px; padding: 8px 10px; }
+  .header-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .theme-toggle, .btn-teacher { min-height: 44px; font-size: 14px; padding: 8px 12px; }
+  .header-notifications { width: 44px; height: 44px; min-width: 44px; }
+}
+@media (max-width: 380px) {
+  .brand { max-width: none; }
+  .site-title { font-size: 15px; }
+  .menu-toggle-text { display: none; }
 }
