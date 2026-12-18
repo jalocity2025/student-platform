@@ -37,6 +37,16 @@ function getYoutubeEmbedUrl(url: string): string | null {
   return null;
 }
 
+/** نسخة WebP خفيفة من الإنفوجراف لفتح سريع على الهاتف؛ الأصلية تبقى للتنزيل والتكبير. */
+function webpVariantUrl(imagePath: string): string | null {
+  const path = imagePath.trim();
+  if (!path || /^(https?:|data:|blob:)/i.test(path)) return null;
+  const clean = path.replace(/^\//, '').replace(/^student-platform(-test)?\//, '');
+  const match = clean.match(/^(.*images\/)lessons\/([^/]+)\.png$/i);
+  if (!match) return null;
+  return resolveAssetUrl(`${match[1]}lessons-webp/${encodeURIComponent(match[2])}.webp`);
+}
+
 const PROGRESS_KEY = 'it-platform-lesson-progress-v1';
 
 function readCompletedLessons(): string[] {
@@ -101,7 +111,7 @@ export function LessonPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
         <EmptyFirebaseSection
           title="الدرس غير متاح حالياً"
-          description="لم يتم العثور على هذا الدرس ضمن القسم المحدد في قاعدة البيانات."
+          description="هذا الدرس غير متاح حالياً. عد إلى قسمك واختر درساً آخر."
           actionLabel={validTrack === 'scientific' ? 'العودة للقسم العلمي' : 'العودة للقسم الأدبي'}
           actionTo={`/${validTrack}`}
         />
@@ -121,7 +131,7 @@ export function LessonPage() {
   return (
     <div className="min-h-screen bg-slate-50/70 dark:bg-slate-950 pb-12">
       <div className="bg-[#0b2138] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
             <Link to={`/${validTrack}`} className="hover:text-white">
               {validTrack === 'scientific' ? 'الشعبة العلمية' : 'الشعبة الأدبية'}
@@ -136,13 +146,13 @@ export function LessonPage() {
             <span>الدرس {lesson.order}</span>
           </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-            <div className="space-y-3 max-w-3xl">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+            <div className="space-y-2 max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs text-sky-100">
                 <BookOpen className="w-3.5 h-3.5" />
                 الصف الثالث الثانوي · {validTrack === 'scientific' ? 'الشعبة العلمية' : 'الشعبة الأدبية'}
               </div>
-              <h1 className="font-display text-2xl sm:text-4xl font-extrabold leading-tight">{lesson.title}</h1>
+              <h1 className="font-display text-xl sm:text-3xl font-extrabold leading-tight">{lesson.title}</h1>
               <p className="text-sm text-slate-300">
                 {chapter?.title || 'محتوى المنهج'} · الدرس {lesson.order} من {trackLessons.length}
               </p>
@@ -172,81 +182,8 @@ export function LessonPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
         <main className="min-w-0 space-y-5">
-          <section
-            aria-labelledby="chapter-lessons-title"
-            className="scroll-mt-24 rounded-2xl border-2 border-sky-200 bg-sky-50/80 p-4 shadow-sm dark:border-sky-900 dark:bg-slate-900 sm:p-5"
-          >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 id="chapter-lessons-title" className="font-display text-lg font-extrabold text-slate-950 dark:text-white sm:text-xl">
-                  قائمة دروس الفصل
-                </h2>
-                <p className="mt-1 text-sm font-bold text-slate-700 dark:text-slate-200">
-                  اختر الدرس من القائمة، وسيظهر محتواه أسفلها مباشرة.
-                </p>
-              </div>
-              <span className="rounded-full border border-sky-300 bg-white px-3 py-1 text-sm font-extrabold text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-100">
-                {chapterLessons.length} دروس
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {chapterLessons.map((item) => {
-                const current = item.id === lesson.id;
-                const done = completedLessons.includes(item.id);
-
-                return (
-                  <Link
-                    key={item.id}
-                    to={`/lesson/${validTrack}/${item.id}`}
-                    aria-current={current ? 'page' : undefined}
-                    className={`flex min-h-14 items-center gap-3 rounded-xl border-2 px-3 py-3 text-right transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300 ${
-                      current
-                        ? 'border-sky-600 bg-sky-200 text-slate-950 shadow-sm dark:border-sky-500 dark:bg-sky-950 dark:text-white'
-                        : 'border-sky-100 bg-white text-slate-900 hover:border-sky-400 hover:bg-sky-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-sky-700 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    <span className="shrink-0 text-emerald-700 dark:text-emerald-400">
-                      {done ? <CheckCircle2 className="h-5 w-5" /> : <PlayCircle className="h-5 w-5" />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-extrabold text-slate-700 dark:text-slate-200">
-                        الدرس {item.order}
-                      </span>
-                      <span className="block text-base font-extrabold leading-7 text-slate-950 dark:text-white">
-                        {item.title}
-                      </span>
-                    </span>
-                    {current && (
-                      <span className="shrink-0 rounded-full bg-sky-700 px-2.5 py-1 text-xs font-extrabold text-white">
-                        الدرس الحالي
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-
-          <nav
-            className="sticky top-2 z-20 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur p-2 flex gap-2 overflow-x-auto shadow-sm"
-            aria-label="أقسام الدرس"
-          >
-            {sections.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => jumpTo(id)}
-                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors ${activeSection === id ? 'bg-[#123453] text-white dark:bg-sky-600' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
-              >
-                <Icon className="w-4 h-4" />
-                {label}
-              </button>
-            ))}
-          </nav>
-
           {/* شرح الدرس: لون النص يتغير حسب الوضع مع الحفاظ على حجم الخط الأصلي */}
           {lesson.content && (
             <section
@@ -275,6 +212,23 @@ export function LessonPage() {
               </div>
             </section>
           )}
+
+          <nav
+            className="sticky top-2 z-20 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur p-2 flex flex-wrap gap-2 shadow-sm"
+            aria-label="أقسام الدرس"
+          >
+            {sections.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => jumpTo(id)}
+                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 min-h-[44px] text-sm font-extrabold transition-colors ${activeSection === id ? 'bg-[#123453] text-white dark:bg-sky-600' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+              >
+                <Icon className="w-4 h-4" />
+                {label}
+              </button>
+            ))}
+          </nav>
 
           {(lesson.summaryText || lessonSummary) && (
             <section
@@ -346,19 +300,24 @@ export function LessonPage() {
 
               <div className="space-y-5">
                 {lesson.infographicImages.map((imagePath, index) => {
-                  const imageSrc = resolveAssetUrl(imagePath);
+                  const originalSrc = resolveAssetUrl(imagePath);
+                  const imageSrc = webpVariantUrl(imagePath) ?? originalSrc;
                   const filename = imagePath.split('/').filter(Boolean).pop() || `lesson-image-${index + 1}`;
 
                   return (
                     <article key={`${imagePath}-${index}`} className="overflow-hidden rounded-xl border border-sky-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-950">
                       <button
                         type="button"
-                        onClick={() => setActiveInfographic(imageSrc)}
+                        onClick={() => setActiveInfographic(originalSrc)}
                         className="block w-full cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300"
                         aria-label={`تكبير الصورة ${index + 1}`}
                       >
                         <img
                           src={imageSrc}
+                          onError={(event) => {
+                            const img = event.currentTarget;
+                            if (!img.src.endsWith(originalSrc)) img.src = originalSrc;
+                          }}
                           alt={`إنفوجراف الدرس ${index + 1}: ${lesson.title}`}
                           loading="lazy"
                           className="mx-auto block h-auto max-h-none w-full object-contain"
@@ -367,7 +326,7 @@ export function LessonPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-1 pt-3">
                         <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">الصورة التوضيحية {index + 1}</span>
                         <a
-                          href={imageSrc}
+                          href={originalSrc}
                           download={filename}
                           className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-bold text-white hover:bg-sky-800"
                         >
@@ -493,6 +452,62 @@ export function LessonPage() {
               )}
             </div>
           </div>
+          <section
+            aria-labelledby="chapter-lessons-title"
+            className="scroll-mt-24 rounded-2xl border-2 border-sky-200 bg-sky-50/80 p-4 shadow-sm dark:border-sky-900 dark:bg-slate-900 sm:p-5"
+          >
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="chapter-lessons-title" className="font-display text-lg font-extrabold text-slate-950 dark:text-white sm:text-xl">
+                  دروس الفصل
+                </h2>
+                <p className="mt-1 text-sm font-bold text-slate-700 dark:text-slate-200">
+                  اختر درساً آخر من نفس الفصل متى أردت.
+                </p>
+              </div>
+              <span className="rounded-full border border-sky-300 bg-white px-3 py-1 text-sm font-extrabold text-sky-900 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-100">
+                {chapterLessons.length} دروس
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {chapterLessons.map((item) => {
+                const current = item.id === lesson.id;
+                const done = completedLessons.includes(item.id);
+
+                return (
+                  <Link
+                    key={item.id}
+                    to={`/lesson/${validTrack}/${item.id}`}
+                    aria-current={current ? 'page' : undefined}
+                    className={`flex min-h-14 items-center gap-3 rounded-xl border-2 px-3 py-3 text-right transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300 ${
+                      current
+                        ? 'border-sky-600 bg-sky-200 text-slate-950 shadow-sm dark:border-sky-500 dark:bg-sky-950 dark:text-white'
+                        : 'border-sky-100 bg-white text-slate-900 hover:border-sky-400 hover:bg-sky-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-sky-700 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="shrink-0 text-emerald-700 dark:text-emerald-400">
+                      {done ? <CheckCircle2 className="h-5 w-5" /> : <PlayCircle className="h-5 w-5" />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-extrabold text-slate-700 dark:text-slate-200">
+                        الدرس {item.order}
+                      </span>
+                      <span className="block text-base font-extrabold leading-7 text-slate-950 dark:text-white">
+                        {item.title}
+                      </span>
+                    </span>
+                    {current && (
+                      <span className="shrink-0 rounded-full bg-sky-700 px-2.5 py-1 text-xs font-extrabold text-white">
+                        الدرس الحالي
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+
         </main>
 
         <aside className="lg:sticky lg:top-24 space-y-4">
@@ -511,7 +526,7 @@ export function LessonPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          يُحفظ تقدم إكمال الدروس على هذا الجهاز فقط، دون إنشاء حساب للطالب أو إرسال بياناته إلى Firebase.
+          يُحفظ تقدم إكمال الدروس على هذا الجهاز فقط.
         </p>
       </div>
 

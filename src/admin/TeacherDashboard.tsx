@@ -144,6 +144,7 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
   const [actTitle, setActTitle] = useState('');
   const [actDesc, setActDesc] = useState('');
   const [actQuestions, setActQuestions] = useState<ActivityQuestion[]>([]);
+  const [editingActivityId, setEditingActivityId] = useState<string | null>(null);
   const [qType, setQType] = useState<ActivityQuestionType>('mcq');
   const [qPrompt, setQPrompt] = useState('');
   const [qOptionsRaw, setQOptionsRaw] = useState('');
@@ -170,6 +171,7 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
   const [schDate, setSchDate] = useState('');
   const [schDesc, setSchDesc] = useState('');
   const [schImage, setSchImage] = useState('');
+  const [editingSchoolActivityId, setEditingSchoolActivityId] = useState<string | null>(null);
 
   // --- Paper-based School Projects Form State ---
   const [projectTrack, setProjectTrack] = useState<TrackId>('scientific');
@@ -410,6 +412,46 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
     setQFeedback('');
   };
 
+  const resetActivityForm = () => {
+    setEditingActivityId(null);
+    setActTrack('scientific');
+    setActChapterId('');
+    setActLessonId('');
+    setActTitle('');
+    setActDesc('');
+    setActQuestions([]);
+    setQPrompt('');
+    setQOptionsRaw('');
+    setQCorrect('');
+    setQBack('');
+    setQFeedback('');
+  };
+
+  const beginEditActivity = (activity: InteractiveActivity) => {
+    setEditingActivityId(activity.id);
+    setActTrack(activity.sectionId);
+    setActChapterId(activity.chapterId || '');
+    setActLessonId(activity.lessonId || '');
+    setActTitle(activity.title);
+    setActDesc(activity.description || '');
+    setActQuestions(activity.questions.map((q) => ({ ...q })));
+    setStatusMessage(`أنت تعدّل التطبيق «${activity.title}». احفظ التعديلات أو ألغِ التعديل.`);
+    setErrorMessage(null);
+    document.getElementById('activity-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleDeleteActivity = async (activity: InteractiveActivity) => {
+    const confirmed = window.confirm(`حذف هذا التطبيق نهائياً؟\n«${activity.title}»\nلا يمكن التراجع عن الحذف.`);
+    if (!confirmed) return;
+    try {
+      await deleteInteractiveActivity(activity.id);
+      if (editingActivityId === activity.id) resetActivityForm();
+      notify('تم حذف التطبيق بنجاح.');
+    } catch (err) {
+      fail(err);
+    }
+  };
+
   const handleSaveActivity = async (e: React.FormEvent) => {
     e.preventDefault();
     if (actQuestions.length === 0) {
@@ -417,8 +459,9 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
       return;
     }
     try {
+      const wasEditing = Boolean(editingActivityId);
       const payload: InteractiveActivity = {
-        id: makeId('act'),
+        id: editingActivityId || makeId('act'),
         sectionId: actTrack,
         chapterId: actChapterId,
         lessonId: actLessonId || undefined,
@@ -428,10 +471,8 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
         isPublished: true,
       };
       await saveInteractiveActivity(payload);
-      setActTitle('');
-      setActDesc('');
-      setActQuestions([]);
-      notify('تم نشر النشاط التفاعلي بنجاح.');
+      resetActivityForm();
+      notify(wasEditing ? 'تم حفظ تعديلات التطبيق بنجاح.' : 'تم نشر النشاط التفاعلي بنجاح.');
     } catch (err) {
       fail(err);
     }
@@ -582,11 +623,47 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
     }
   };
 
+  const resetSchoolActivityForm = () => {
+    setEditingSchoolActivityId(null);
+    setSchTitle('');
+    setSchCat('technical');
+    setSchDate('');
+    setSchDesc('');
+    setSchImage('');
+  };
+
+  const beginEditSchoolActivity = (activity: SchoolActivity) => {
+    setEditingSchoolActivityId(activity.id);
+    setSchTitle(activity.title);
+    setSchCat(activity.category);
+    setSchDate(activity.date || '');
+    setSchDesc(activity.shortDescription || '');
+    setSchImage(activity.coverImageUrl || '');
+    setStatusMessage(`أنت تعدّل «${activity.title}». احفظ التعديلات أو ألغِ التعديل.`);
+    setErrorMessage(null);
+    document.getElementById('school-activity-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleDeleteSchoolActivity = async (activity: SchoolActivity) => {
+    const confirmed = window.confirm(`حذف هذا التطبيق نهائياً؟\n«${activity.title}»\nلا يمكن التراجع عن الحذف.`);
+    if (!confirmed) return;
+    try {
+      await deleteSchoolActivity(activity.id);
+      if (editingSchoolActivityId === activity.id) resetSchoolActivityForm();
+      notify('تم الحذف بنجاح.');
+    } catch (err) {
+      fail(err);
+    }
+  };
+
   const handleSaveSchoolActivity = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const wasEditing = Boolean(editingSchoolActivityId);
+      const existing = schoolActivities.find((item) => item.id === editingSchoolActivityId);
       const payload: SchoolActivity = {
-        id: makeId('sch'),
+        ...(existing || {}),
+        id: editingSchoolActivityId || makeId('sch'),
         title: schTitle.trim(),
         category: schCat,
         date: schDate || new Date().toISOString().slice(0, 10),
@@ -595,10 +672,8 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
         isPublished: true,
       };
       await saveSchoolActivity(payload);
-      setSchTitle('');
-      setSchDesc('');
-      setSchImage('');
-      notify('تمت إضافة النشاط المدرسي بنجاح.');
+      resetSchoolActivityForm();
+      notify(wasEditing ? 'تم حفظ التعديلات بنجاح.' : 'تمت إضافة النشاط المدرسي بنجاح.');
     } catch (err) {
       fail(err);
     }
@@ -661,7 +736,7 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
   };
 
   const handleDeleteSchoolProject = async (project: SchoolProject) => {
-    const confirmed = window.confirm(`هل تريد حذف المشروع «${project.title}»؟`);
+    const confirmed = window.confirm(`حذف هذا التطبيق نهائياً؟\n«${project.title}»\nلا يمكن التراجع عن الحذف.`);
     if (!confirmed) return;
     try {
       await deleteSchoolProject(project.id);
@@ -1211,12 +1286,20 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
       {activeTab === 'activities' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
+            id="activity-editor"
             onSubmit={handleSaveActivity}
             className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4"
           >
-            <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-              منشئ الأنشطة التفاعلية (بدون كتابة كود)
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="font-display text-lg font-extrabold text-slate-900 dark:text-white">
+                {editingActivityId ? 'تعديل التطبيق التفاعلي' : 'منشئ الأنشطة التفاعلية (بدون كتابة كود)'}
+              </h3>
+              {editingActivityId && (
+                <button type="button" onClick={resetActivityForm} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-extrabold text-slate-800 dark:text-white cursor-pointer">
+                  <X className="w-4 h-4" aria-hidden="true" /> إلغاء التعديل
+                </button>
+              )}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <select
                 value={actTrack}
@@ -1356,12 +1439,45 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
               </button>
             </div>
 
-            <button
-              type="submit"
-              className="w-full px-4 py-3 rounded-xl bg-[#0F2942] dark:bg-sky-600 text-white text-sm font-bold cursor-pointer"
-            >
-              حفظ ونشر النشاط التفاعلي
-            </button>
+            {actQuestions.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-sm font-extrabold text-slate-800 dark:text-white">
+                  فقرات هذا التطبيق ({actQuestions.length})
+                </div>
+                {actQuestions.map((q, idx) => (
+                  <div key={q.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3">
+                    <span className="min-w-0 text-sm font-bold text-slate-900 dark:text-white">
+                      {idx + 1}. {q.prompt}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActQuestions((prev) => prev.filter((item) => item.id !== q.id))}
+                      className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border-2 border-rose-300 bg-rose-50 px-4 py-2 text-sm font-extrabold text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" /> حذف الفقرة
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="submit"
+                className="flex-1 min-w-[180px] min-h-[52px] px-4 py-3 rounded-xl bg-[#0F2942] dark:bg-sky-600 text-white text-base font-extrabold cursor-pointer"
+              >
+                {editingActivityId ? 'حفظ التعديلات' : 'حفظ ونشر النشاط التفاعلي'}
+              </button>
+              {editingActivityId && (
+                <button
+                  type="button"
+                  onClick={resetActivityForm}
+                  className="min-h-[52px] px-5 py-3 rounded-xl border-2 border-slate-300 dark:border-slate-700 text-base font-extrabold text-slate-900 dark:text-white cursor-pointer"
+                >
+                  إلغاء التعديل
+                </button>
+              )}
+            </div>
           </form>
 
           <div className="lg:col-span-5 space-y-3">
@@ -1374,16 +1490,24 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
                   <div className="text-xs font-semibold text-sky-700 dark:text-sky-400">
                     {a.sectionId === 'scientific' ? 'العلمي' : 'الأدبي'} · {a.questions.length} أسئلة
                   </div>
-                  <div className="font-display font-bold">{a.title}</div>
+                  <div className="font-display text-base font-extrabold text-slate-900 dark:text-white">{a.title}</div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => deleteInteractiveActivity(a.id)}
-                  className="p-2 text-rose-600 cursor-pointer"
-                  aria-label="حذف النشاط"
-                >
-                  <Trash2 className="w-4 h-4" aria-hidden="true" />
-                </button>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => beginEditActivity(a)}
+                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border-2 border-sky-400 bg-sky-50 px-5 py-2.5 text-base font-extrabold text-sky-900 dark:border-sky-700 dark:bg-sky-950/50 dark:text-sky-100 cursor-pointer"
+                  >
+                    <Pencil className="w-4 h-4" aria-hidden="true" /> تعديل
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteActivity(a)}
+                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border-2 border-rose-400 bg-rose-50 px-5 py-2.5 text-base font-extrabold text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" /> حذف
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -1802,10 +1926,10 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <button type="button" onClick={() => beginEditSchoolProject(project)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-300 text-xs font-semibold border border-sky-200 dark:border-sky-900 cursor-pointer">
+                        <button type="button" onClick={() => beginEditSchoolProject(project)} className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border-2 border-sky-400 bg-sky-50 px-5 py-2.5 text-base font-extrabold text-sky-900 dark:border-sky-700 dark:bg-sky-950/50 dark:text-sky-100 cursor-pointer">
                           <Pencil className="w-3.5 h-3.5" aria-hidden="true" /> تعديل
                         </button>
-                        <button type="button" onClick={() => handleDeleteSchoolProject(project)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 text-xs font-semibold border border-rose-200 dark:border-rose-900 cursor-pointer">
+                        <button type="button" onClick={() => handleDeleteSchoolProject(project)} className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border-2 border-rose-400 bg-rose-50 px-5 py-2.5 text-base font-extrabold text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100 cursor-pointer">
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> حذف
                         </button>
                       </div>
@@ -1820,10 +1944,20 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
             <summary className="font-bold text-slate-800 dark:text-white cursor-pointer">أرشيف الفعاليات المدرسية القديمة (اختياري)</summary>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
               <form
+                id="school-activity-editor"
                 onSubmit={handleSaveSchoolActivity}
                 className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4"
               >
-                <h4 className="font-display font-bold text-slate-900 dark:text-white">إضافة فعالية أو خبر مدرسي</h4>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h4 className="font-display text-lg font-extrabold text-slate-900 dark:text-white">
+                    {editingSchoolActivityId ? 'تعديل الفعالية' : 'إضافة فعالية أو خبر مدرسي'}
+                  </h4>
+                  {editingSchoolActivityId && (
+                    <button type="button" onClick={resetSchoolActivityForm} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-extrabold text-slate-800 dark:text-white cursor-pointer">
+                      <X className="w-4 h-4" aria-hidden="true" /> إلغاء التعديل
+                    </button>
+                  )}
+                </div>
                 <select
                   value={schCat}
                   onChange={(e) => setSchCat(e.target.value as SchoolActivityCategory)}
@@ -1837,7 +1971,16 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
                 <input type="date" value={schDate} onChange={(e) => setSchDate(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
                 <textarea rows={3} required value={schDesc} onChange={(e) => setSchDesc(e.target.value)} placeholder="وصف وتقرير الفعالية" className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
                 <input type="url" dir="ltr" value={schImage} onChange={(e) => setSchImage(e.target.value)} placeholder="رابط صورة الفعالية (اختياري)" className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-                <button type="submit" className="w-full px-4 py-3 rounded-xl bg-slate-800 text-white text-sm font-bold cursor-pointer">نشر الفعالية</button>
+                <div className="flex flex-wrap gap-2">
+                  <button type="submit" className="flex-1 min-w-[160px] min-h-[52px] px-4 py-3 rounded-xl bg-slate-800 text-white text-base font-extrabold cursor-pointer">
+                    {editingSchoolActivityId ? 'حفظ التعديلات' : 'نشر الفعالية'}
+                  </button>
+                  {editingSchoolActivityId && (
+                    <button type="button" onClick={resetSchoolActivityForm} className="min-h-[52px] px-5 py-3 rounded-xl border-2 border-slate-300 dark:border-slate-700 text-base font-extrabold text-slate-900 dark:text-white cursor-pointer">
+                      إلغاء التعديل
+                    </button>
+                  )}
+                </div>
               </form>
               <div className="lg:col-span-7 space-y-3">
                 {schoolActivities.map((sa) => (
@@ -1846,7 +1989,14 @@ export function TeacherDashboard({ initialTab = 'overview' }: { initialTab?: Adm
                       <div className="text-xs text-slate-500">{SCHOOL_ACTIVITY_CATEGORY_LABELS[sa.category]} · {sa.date}</div>
                       <div className="font-display font-bold">{sa.title}</div>
                     </div>
-                    <button type="button" onClick={() => deleteSchoolActivity(sa.id)} className="p-2 text-rose-600 cursor-pointer" aria-label="حذف الفعالية"><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      <button type="button" onClick={() => beginEditSchoolActivity(sa)} className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border-2 border-sky-400 bg-sky-50 px-5 py-2.5 text-base font-extrabold text-sky-900 dark:border-sky-700 dark:bg-sky-950/50 dark:text-sky-100 cursor-pointer">
+                        <Pencil className="w-4 h-4" aria-hidden="true" /> تعديل
+                      </button>
+                      <button type="button" onClick={() => handleDeleteSchoolActivity(sa)} className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border-2 border-rose-400 bg-rose-50 px-5 py-2.5 text-base font-extrabold text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100 cursor-pointer">
+                        <Trash2 className="w-4 h-4" aria-hidden="true" /> حذف
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

@@ -29,7 +29,7 @@ export function VideosPage() {
       : 'مكتبة الشروحات المرئية المخصصة لطلاب الصف الثالث الثانوي (القسم الأدبي)، مرتبطة مباشرة بالمستودع الأصلي وتقبل التحديث التلقائي دون إعادة بناء المنصة.';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F2942] dark:text-white">
